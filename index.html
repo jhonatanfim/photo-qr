@@ -1,90 +1,341 @@
+
 <!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101010">
+<meta name="theme-color" content="#080808">
 <title>Photo QR</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101010;color:#fff;font:16px system-ui,sans-serif}
-main{width:min(94%,520px);margin:35px auto}
-h1{text-align:center;font-size:25px}
-.sub{text-align:center;color:#aaa;font-size:14px;margin-bottom:25px}
-.panel{background:#1b1b1b;border:1px solid #383838;border-radius:18px;padding:20px}
-label{display:block;margin-bottom:10px}
-textarea{width:100%;height:100px;padding:12px;background:#111;color:white;border:1px solid #555;border-radius:10px;font:14px system-ui}
-button{padding:14px;border:0;border-radius:10px;font-weight:600;cursor:pointer}
-.primary{width:100%;margin-top:12px;background:#fff;color:#111}
-.secondary{background:#333;color:#fff;border:1px solid #555;flex:1}
-#qr-area{text-align:center;margin-top:22px}
-#qr-wrap{display:inline-flex;background:white;padding:14px;border-radius:12px;min-width:250px;min-height:250px;align-items:center;justify-content:center}
-#qr canvas,#qr img{width:250px!important;height:250px!important}
-#status{color:#bbb;text-align:center;font-size:14px;overflow-wrap:anywhere}
-.actions{display:flex;gap:10px;margin-top:12px}
-#display-view{display:none;text-align:center}
-#display-view #qr-wrap{margin:25px auto}
-#display-view h2{font-size:22px}
-#display-view p{color:#aaa}
-.waiting{padding:45px 10px;color:#aaa}
-.hidden{display:none!important}
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #080808;
+  color: #fff;
+  font: 16px system-ui, sans-serif;
+}
+
+main {
+  width: min(94%, 520px);
+  margin: 35px auto;
+}
+
+h1 {
+  text-align: center;
+  font-size: 25px;
+}
+
+.sub {
+  text-align: center;
+  color: #aaa;
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+.panel {
+  background: #171717;
+  border: 1px solid #333;
+  border-radius: 18px;
+  padding: 20px;
+}
+
+label {
+  display: block;
+  margin-bottom: 10px;
+}
+
+textarea {
+  width: 100%;
+  height: 100px;
+  padding: 12px;
+  background: #111;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 10px;
+  font: 14px system-ui;
+}
+
+button {
+  padding: 14px;
+  border: 0;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary {
+  width: 100%;
+  margin-top: 12px;
+  background: #fff;
+  color: #111;
+}
+
+.secondary {
+  background: #333;
+  color: #fff;
+  border: 1px solid #555;
+  flex: 1;
+}
+
+#qr-area {
+  text-align: center;
+  margin-top: 22px;
+}
+
+#qr-wrap {
+  display: inline-flex;
+  background: white;
+  padding: 14px;
+  border-radius: 12px;
+  align-items: center;
+  justify-content: center;
+}
+
+#qr canvas,
+#qr img {
+  display: block;
+  width: 280px !important;
+  height: 280px !important;
+}
+
+#status {
+  color: #bbb;
+  text-align: center;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* PANTALLA DEL IPAD */
+
+body.display-mode {
+  min-height: 100vh;
+  background: #080808;
+}
+
+body.display-mode main {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 35px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body.display-mode #editor-view,
+body.display-mode .main-header {
+  display: none !important;
+}
+
+body.display-mode #display-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 650px;
+  min-height: 80vh;
+  text-align: center;
+  background: transparent;
+  border: 0;
+  padding: 15px;
+}
+
+#display-view h2 {
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 600;
+  letter-spacing: -1px;
+  margin: 0 0 12px;
+  color: #fff;
+}
+
+#display-view .display-subtitle {
+  color: #aaa;
+  font-size: clamp(15px, 2.5vw, 19px);
+  margin: 0 0 30px;
+}
+
+#display-qr-wrap {
+  background: #fff;
+  padding: 18px;
+  border-radius: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 45px rgba(255,255,255,.07);
+}
+
+#display-qr canvas,
+#display-qr img {
+  display: block;
+  width: min(68vw, 380px) !important;
+  height: min(68vw, 380px) !important;
+}
+
+#waiting {
+  padding: 50px 10px;
+  color: #aaa;
+  font-size: 17px;
+}
+
+#display-view .instructions {
+  color: #ddd;
+  font-size: clamp(16px, 2.5vw, 20px);
+  line-height: 1.6;
+  margin: 28px 0 8px;
+}
+
+#display-view .small-note {
+  color: #777;
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+@media (max-height: 600px) {
+  body.display-mode main {
+    padding: 12px;
+  }
+
+  body.display-mode #display-view {
+    min-height: 100vh;
+  }
+
+  #display-view h2 {
+    font-size: 25px;
+    margin-bottom: 5px;
+  }
+
+  #display-view .display-subtitle {
+    margin-bottom: 12px;
+  }
+
+  #display-qr canvas,
+  #display-qr img {
+    width: min(48vh, 300px) !important;
+    height: min(48vh, 300px) !important;
+  }
+
+  #display-view .instructions {
+    margin-top: 12px;
+  }
+}
 </style>
 </head>
+
 <body>
+
 <main>
-  <h1>Photo QR</h1>
-  <div class="sub">Entrega individual de fotografías</div>
+
+  <header class="main-header">
+    <h1>Photo QR</h1>
+    <div class="sub">Entrega individual de fotografías</div>
+  </header>
 
   <section id="editor-view" class="panel">
+
     <label for="url">Enlace individual de Pixieset</label>
-    <textarea id="url" placeholder="Pega aquí el enlace de la fotografía"></textarea>
-    <button id="make" class="primary">Generar y enviar QR al iPad</button>
+
+    <textarea id="url"
+      placeholder="Pega aquí el enlace de la fotografía"></textarea>
+
+    <button id="make" class="primary">
+      Generar y enviar QR al iPad
+    </button>
 
     <div id="qr-area" class="hidden">
-      <div id="qr-wrap"><div id="qr"></div></div>
+
+      <div id="qr-wrap">
+        <div id="qr"></div>
+      </div>
+
       <p id="status">QR generado</p>
+
       <div class="actions">
         <button id="save" class="secondary">Guardar QR</button>
         <button id="next" class="secondary">Siguiente foto</button>
       </div>
+
     </div>
   </section>
 
   <section id="display-view" class="panel">
-    <h2>Fotografía disponible</h2>
+
+    <h2>Tu fotografía está lista</h2>
+
+    <p class="display-subtitle">
+      Escanea el código QR para recibirla
+    </p>
+
     <div id="display-qr-wrap" class="hidden">
       <div id="display-qr"></div>
     </div>
-    <div id="waiting" class="waiting">Esperando el siguiente código QR…</div>
-    <p id="display-status">Esta pantalla se actualizará automáticamente.</p>
+
+    <div id="waiting">
+      Esperando el siguiente código QR…
+    </div>
+
+    <p class="instructions">
+      Abre la cámara de tu celular<br>
+      y apunta hacia el código.
+    </p>
+
+    <p class="small-note">
+      Podrás ver y descargar tu fotografía.
+    </p>
+
+    <p id="display-status" class="small-note">
+      Esperando conexión…
+    </p>
+
   </section>
+
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
 <script>
+
 const SUPABASE_URL = "https://aozorpbscfcucpamxegp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_16FE4M-4AdfdD6iZc2Ra3g_hVrGOTsK";
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const isDisplay = new URLSearchParams(location.search).get("screen") === "display";
+
+const isDisplay =
+  new URLSearchParams(location.search).get("screen") === "display";
 
 const editor = document.getElementById("editor-view");
 const display = document.getElementById("display-view");
 
 if (isDisplay) {
+  document.body.classList.add("display-mode");
   editor.classList.add("hidden");
-  display.style.display = "block";
+  display.style.display = "flex";
 } else {
   display.classList.add("hidden");
 }
 
-function drawQR(target, value) {
+function drawQR(target, value, size = 280) {
   target.innerHTML = "";
+
   new QRCode(target, {
     text: value,
-    width: 250,
-    height: 250,
+    width: size,
+    height: size,
     colorDark: "#000000",
     colorLight: "#ffffff",
     correctLevel: QRCode.CorrectLevel.H
@@ -93,71 +344,100 @@ function drawQR(target, value) {
 
 async function showOnDisplay(url) {
   const qr = document.getElementById("display-qr");
-  drawQR(qr, url);
-  document.getElementById("display-qr-wrap").classList.remove("hidden");
-  document.getElementById("waiting").classList.add("hidden");
+
+  drawQR(qr, url, 380);
+
+  document.getElementById("display-qr-wrap")
+    .classList.remove("hidden");
+
+  document.getElementById("waiting")
+    .classList.add("hidden");
+
   document.getElementById("display-status").textContent =
-    "Escanea el código para ver y descargar tu fotografía.";
+    "Listo para escanear";
 }
 
 if (!isDisplay) {
+
   const urlInput = document.getElementById("url");
   const qrArea = document.getElementById("qr-area");
   const qr = document.getElementById("qr");
   const status = document.getElementById("status");
+
   let currentUrl = "";
 
-  document.getElementById("make").addEventListener("click", async () => {
-    const value = urlInput.value.trim();
+  document.getElementById("make")
+    .addEventListener("click", async () => {
 
-    try {
-      const parsed = new URL(value);
-      if (!["https:", "http:"].includes(parsed.protocol)) throw new Error();
-    } catch {
-      alert("Pega un enlace válido de Pixieset.");
-      return;
-    }
+      const value = urlInput.value.trim();
 
-    status.textContent = "Enviando código al iPad…";
+      try {
+        const parsed = new URL(value);
 
-    const { error } = await db
-      .from("qr_display")
-      .upsert({
-        id: "current",
-        qr_url: value,
-        updated_at: new Date().toISOString()
-      }, { onConflict: "id" });
+        if (!["https:", "http:"].includes(parsed.protocol)) {
+          throw new Error();
+        }
 
-    if (error) {
-      status.textContent = "Error al sincronizar: " + error.message;
-      return;
-    }
+      } catch {
+        alert("Pega un enlace válido de Pixieset.");
+        return;
+      }
 
-    currentUrl = value;
-    drawQR(qr, value);
-    qrArea.classList.remove("hidden");
-    status.textContent = "¡QR enviado! Ya debe aparecer en el iPad.";
-  });
+      status.textContent = "Enviando código al iPad…";
 
-  document.getElementById("next").addEventListener("click", () => {
-    urlInput.value = "";
-    qr.innerHTML = "";
-    qrArea.classList.add("hidden");
-    currentUrl = "";
-    urlInput.focus();
-  });
+      const { error } = await db
+        .from("qr_display")
+        .upsert({
+          id: "current",
+          qr_url: value,
+          updated_at: new Date().toISOString()
+        }, { onConflict: "id" });
 
-  document.getElementById("save").addEventListener("click", () => {
-    const canvas = qr.querySelector("canvas");
-    if (!canvas) return;
-    const a = document.createElement("a");
-    a.href = canvas.toDataURL("image/png");
-    a.download = "foto-qr.png";
-    a.click();
-  });
+      if (error) {
+        status.textContent =
+          "Error al sincronizar: " + error.message;
+        return;
+      }
+
+      currentUrl = value;
+
+      drawQR(qr, value, 280);
+
+      qrArea.classList.remove("hidden");
+
+      status.textContent =
+        "¡QR enviado! Ya debe aparecer en el iPad.";
+    });
+
+  document.getElementById("next")
+    .addEventListener("click", () => {
+
+      urlInput.value = "";
+      qr.innerHTML = "";
+      qrArea.classList.add("hidden");
+      currentUrl = "";
+
+      urlInput.focus();
+    });
+
+  document.getElementById("save")
+    .addEventListener("click", () => {
+
+      const canvas = qr.querySelector("canvas");
+
+      if (!canvas) return;
+
+      const a = document.createElement("a");
+
+      a.href = canvas.toDataURL("image/png");
+      a.download = "foto-qr.png";
+      a.click();
+    });
 
 } else {
+
   async function loadCurrentQR() {
+
     const { data, error } = await db
       .from("qr_display")
       .select("qr_url")
@@ -165,12 +445,16 @@ if (!isDisplay) {
       .maybeSingle();
 
     if (error) {
+
       document.getElementById("display-status").textContent =
         "No se pudo consultar el QR: " + error.message;
+
       return;
     }
 
-    if (data && data.qr_url) showOnDisplay(data.qr_url);
+    if (data && data.qr_url) {
+      showOnDisplay(data.qr_url);
+    }
   }
 
   loadCurrentQR();
@@ -182,20 +466,27 @@ if (!isDisplay) {
       table: "qr_display",
       filter: "id=eq.current"
     }, payload => {
+
       if (payload.new && payload.new.qr_url) {
         showOnDisplay(payload.new.qr_url);
       }
+
     })
     .subscribe(status => {
+
       if (status === "SUBSCRIBED") {
+
         document.getElementById("display-status").textContent =
           "Conectado. Esperando códigos de la laptop.";
       }
     });
 
   // Respaldo por si la conexión en tiempo real se interrumpe.
+
   setInterval(loadCurrentQR, 5000);
 }
+
 </script>
+
 </body>
 </html>
