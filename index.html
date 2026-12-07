@@ -1,117 +1,202 @@
+
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#111111">
-  <meta name="description" content="Generador sencillo de códigos QR para entregar fotografías.">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <title>Photo QR</title>
-  <style>
-    :root{color-scheme:dark;--bg:#101010;--panel:#1b1b1b;--muted:#a6a6a6;--line:#333;--white:#f5f5f5}
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--white);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-    main{width:min(100% - 28px,520px);margin:0 auto;padding:28px 0 36px}
-    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
-    h1{font-size:22px;font-weight:650;letter-spacing:.2px;margin:0}
-    .tag{font-size:12px;color:var(--muted)}
-    .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px}
-    label{display:block;font-size:14px;color:#ddd;margin-bottom:9px}
-    textarea{width:100%;min-height:96px;resize:vertical;border:1px solid #454545;border-radius:12px;background:#111;color:white;padding:13px;font:14px/1.45 inherit;outline:none}
-    textarea:focus{border-color:#aaa}
-    button{border:0;border-radius:12px;padding:14px 16px;font:600 15px system-ui;cursor:pointer}
-    button:disabled{opacity:.45;cursor:not-allowed}
-    .primary{width:100%;background:#f2f2f2;color:#111;margin-top:12px}
-    .secondary{background:#2b2b2b;color:#fff;border:1px solid #444}
-    .row{display:flex;gap:10px;margin-top:10px}
-    .row button{flex:1}
-    #result{display:none;margin-top:18px;text-align:center}
-    #qr-wrap{background:#fff;border-radius:16px;padding:14px;display:inline-flex;align-items:center;justify-content:center;min-width:250px;min-height:250px}
-    #qr{width:250px;height:250px}
-    #status{min-height:22px;margin:12px 0 0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
-    .hint{color:var(--muted);font-size:13px;line-height:1.5;margin:16px 2px 0}
-    .install{display:none;background:transparent;color:#fff;border:1px solid #555;padding:9px 12px;font-size:13px}
-    footer{color:#777;font-size:12px;text-align:center;margin-top:24px}
-    @media(max-width:380px){#qr-wrap{min-width:220px;min-height:220px}#qr{width:220px;height:220px}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101010">
+<title>Photo QR</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:#fff;font:16px system-ui,sans-serif}
+main{width:min(94%,520px);margin:35px auto}
+h1{text-align:center;font-size:25px}
+.sub{text-align:center;color:#aaa;font-size:14px;margin-bottom:25px}
+.panel{background:#1b1b1b;border:1px solid #383838;border-radius:18px;padding:20px}
+label{display:block;margin-bottom:10px}
+textarea{width:100%;height:100px;padding:12px;background:#111;color:white;border:1px solid #555;border-radius:10px;font:14px system-ui}
+button{padding:14px;border:0;border-radius:10px;font-weight:600;cursor:pointer}
+.primary{width:100%;margin-top:12px;background:#fff;color:#111}
+.secondary{background:#333;color:#fff;border:1px solid #555;flex:1}
+#qr-area{text-align:center;margin-top:22px}
+#qr-wrap{display:inline-flex;background:white;padding:14px;border-radius:12px;min-width:250px;min-height:250px;align-items:center;justify-content:center}
+#qr canvas,#qr img{width:250px!important;height:250px!important}
+#status{color:#bbb;text-align:center;font-size:14px;overflow-wrap:anywhere}
+.actions{display:flex;gap:10px;margin-top:12px}
+#display-view{display:none;text-align:center}
+#display-view #qr-wrap{margin:25px auto}
+#display-view h2{font-size:22px}
+#display-view p{color:#aaa}
+.waiting{padding:45px 10px;color:#aaa}
+.hidden{display:none!important}
+</style>
 </head>
 <body>
 <main>
-  <header>
-    <div><h1>Photo QR</h1><div class="tag">Entrega individual de fotografías</div></div>
-    <button id="install" class="install">Instalar</button>
-  </header>
+  <h1>Photo QR</h1>
+  <div class="sub">Entrega individual de fotografías</div>
 
-  <section class="panel">
-    <label for="url">Pega aquí el enlace individual de Pixieset</label>
-    <textarea id="url" placeholder="https://..."></textarea>
-    <button id="make" class="primary">Generar código QR</button>
+  <section id="editor-view" class="panel">
+    <label for="url">Enlace individual de Pixieset</label>
+    <textarea id="url" placeholder="Pega aquí el enlace de la fotografía"></textarea>
+    <button id="make" class="primary">Generar y enviar QR al iPad</button>
 
-    <div id="result">
+    <div id="qr-area" class="hidden">
       <div id="qr-wrap"><div id="qr"></div></div>
-      <p id="status">Escanea el código con otro teléfono para comprobarlo.</p>
-      <div class="row">
+      <p id="status">QR generado</p>
+      <div class="actions">
         <button id="save" class="secondary">Guardar QR</button>
         <button id="next" class="secondary">Siguiente foto</button>
       </div>
     </div>
-    <p class="hint">Cada vez que entregues una foto, pega su enlace, genera el QR y muéstralo al cliente. No guardamos una lista de enlaces ni subimos tus fotos desde esta página.</p>
   </section>
-  <footer>Uso local en tu dispositivo · Diseño minimalista</footer>
+
+  <section id="display-view" class="panel">
+    <h2>Fotografía disponible</h2>
+    <div id="display-qr-wrap" class="hidden">
+      <div id="display-qr"></div>
+    </div>
+    <div id="waiting" class="waiting">Esperando el siguiente código QR…</div>
+    <p id="display-status">Esta pantalla se actualizará automáticamente.</p>
+  </section>
 </main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const urlInput = document.getElementById('url');
-const makeBtn = document.getElementById('make');
-const result = document.getElementById('result');
-const qrBox = document.getElementById('qr');
-const statusText = document.getElementById('status');
-let currentUrl = '';
-let deferredPrompt = null;
+const SUPABASE_URL = "https://aozorpbscfcucpamxegp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_16FE4M-4AdfdD6iZc2Ra3g_hVrGOTsK";
 
-function makeQR(){
-  const value = urlInput.value.trim();
-  if(!value){ statusText.textContent = 'Pega primero el enlace de la fotografía.'; result.style.display='block'; qrBox.innerHTML=''; return; }
-  try {
-    const parsed = new URL(value);
-    if(parsed.protocol !== 'https:' && parsed.protocol !== 'http:') throw new Error();
-  } catch(e) {
-    result.style.display='block'; qrBox.innerHTML='';
-    statusText.textContent = 'El enlace no parece válido. Copia la dirección completa de Pixieset.';
-    return;
-  }
-  if(typeof QRCode === 'undefined'){
-    result.style.display='block'; statusText.textContent='No se pudo cargar el generador QR. Revisa tu conexión a internet y vuelve a intentarlo.'; return;
-  }
-  currentUrl = value;
-  qrBox.innerHTML = '';
-  new QRCode(qrBox, {text:value,width:250,height:250,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
-  result.style.display='block';
-  statusText.textContent='QR listo. Prueba el enlace con otro teléfono antes de entregarlo.';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const isDisplay = new URLSearchParams(location.search).get("screen") === "display";
+
+const editor = document.getElementById("editor-view");
+const display = document.getElementById("display-view");
+
+if (isDisplay) {
+  editor.classList.add("hidden");
+  display.style.display = "block";
+} else {
+  display.classList.add("hidden");
 }
-makeBtn.addEventListener('click', makeQR);
-document.getElementById('next').addEventListener('click',()=>{
-  urlInput.value=''; qrBox.innerHTML=''; result.style.display='none'; currentUrl=''; urlInput.focus();
-});
-document.getElementById('save').addEventListener('click',()=>{
-  const canvas=qrBox.querySelector('canvas');
-  const img=qrBox.querySelector('img');
-  let data='';
-  if(canvas) data=canvas.toDataURL('image/png');
-  else if(img && img.src) data=img.src;
-  if(!data){statusText.textContent='Genera primero un QR.';return;}
-  const a=document.createElement('a'); a.href=data; a.download='foto-qr.png'; a.click();
-});
-window.addEventListener('beforeinstallprompt',e=>{
-  e.preventDefault(); deferredPrompt=e; document.getElementById('install').style.display='block';
-});
-document.getElementById('install').addEventListener('click',async()=>{
-  if(!deferredPrompt)return;
-  deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null;
-  document.getElementById('install').style.display='none';
-});
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+
+function drawQR(target, value) {
+  target.innerHTML = "";
+  new QRCode(target, {
+    text: value,
+    width: 250,
+    height: 250,
+    colorDark: "#000000",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.H
+  });
+}
+
+async function showOnDisplay(url) {
+  const qr = document.getElementById("display-qr");
+  drawQR(qr, url);
+  document.getElementById("display-qr-wrap").classList.remove("hidden");
+  document.getElementById("waiting").classList.add("hidden");
+  document.getElementById("display-status").textContent =
+    "Escanea el código para ver y descargar tu fotografía.";
+}
+
+if (!isDisplay) {
+  const urlInput = document.getElementById("url");
+  const qrArea = document.getElementById("qr-area");
+  const qr = document.getElementById("qr");
+  const status = document.getElementById("status");
+  let currentUrl = "";
+
+  document.getElementById("make").addEventListener("click", async () => {
+    const value = urlInput.value.trim();
+
+    try {
+      const parsed = new URL(value);
+      if (!["https:", "http:"].includes(parsed.protocol)) throw new Error();
+    } catch {
+      alert("Pega un enlace válido de Pixieset.");
+      return;
+    }
+
+    status.textContent = "Enviando código al iPad…";
+
+    const { error } = await db
+      .from("qr_display")
+      .upsert({
+        id: "current",
+        qr_url: value,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "id" });
+
+    if (error) {
+      status.textContent = "Error al sincronizar: " + error.message;
+      return;
+    }
+
+    currentUrl = value;
+    drawQR(qr, value);
+    qrArea.classList.remove("hidden");
+    status.textContent = "¡QR enviado! Ya debe aparecer en el iPad.";
+  });
+
+  document.getElementById("next").addEventListener("click", () => {
+    urlInput.value = "";
+    qr.innerHTML = "";
+    qrArea.classList.add("hidden");
+    currentUrl = "";
+    urlInput.focus();
+  });
+
+  document.getElementById("save").addEventListener("click", () => {
+    const canvas = qr.querySelector("canvas");
+    if (!canvas) return;
+    const a = document.createElement("a");
+    a.href = canvas.toDataURL("image/png");
+    a.download = "foto-qr.png";
+    a.click();
+  });
+
+} else {
+  async function loadCurrentQR() {
+    const { data, error } = await db
+      .from("qr_display")
+      .select("qr_url")
+      .eq("id", "current")
+      .maybeSingle();
+
+    if (error) {
+      document.getElementById("display-status").textContent =
+        "No se pudo consultar el QR: " + error.message;
+      return;
+    }
+
+    if (data && data.qr_url) showOnDisplay(data.qr_url);
+  }
+
+  loadCurrentQR();
+
+  db.channel("photo-qr-live")
+    .on("postgres_changes", {
+      event: "*",
+      schema: "public",
+      table: "qr_display",
+      filter: "id=eq.current"
+    }, payload => {
+      if (payload.new && payload.new.qr_url) {
+        showOnDisplay(payload.new.qr_url);
+      }
+    })
+    .subscribe(status => {
+      if (status === "SUBSCRIBED") {
+        document.getElementById("display-status").textContent =
+          "Conectado. Esperando códigos de la laptop.";
+      }
+    });
+
+  // Respaldo por si la conexión en tiempo real se interrumpe.
+  setInterval(loadCurrentQR, 5000);
+}
 </script>
 </body>
 </html>
