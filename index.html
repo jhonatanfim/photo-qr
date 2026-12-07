@@ -67,6 +67,11 @@ button {
   cursor: pointer;
 }
 
+button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
 .primary {
   width: 100%;
   margin-top: 12px;
@@ -78,6 +83,13 @@ button {
   background: #333;
   color: #fff;
   border: 1px solid #555;
+  flex: 1;
+}
+
+.clear-button {
+  background: #542626;
+  color: #fff;
+  border: 1px solid #804040;
   flex: 1;
 }
 
@@ -111,6 +123,7 @@ button {
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   margin-top: 12px;
 }
@@ -267,6 +280,7 @@ body.display-mode #display-view {
       <div class="actions">
         <button id="save" class="secondary">Guardar QR</button>
         <button id="next" class="secondary">Siguiente foto</button>
+        <button id="clear" class="clear-button">Limpiar pantalla</button>
       </div>
 
     </div>
@@ -342,6 +356,8 @@ function drawQR(target, value, size = 280) {
   });
 }
 
+/* MOSTRAR QR EN EL IPAD */
+
 async function showOnDisplay(url) {
   const qr = document.getElementById("display-qr");
 
@@ -357,33 +373,55 @@ async function showOnDisplay(url) {
     "Listo para escanear";
 }
 
+/* LIMPIAR QR DEL IPAD */
+
+function clearDisplay() {
+
+  document.getElementById("display-qr").innerHTML = "";
+
+  document.getElementById("display-qr-wrap")
+    .classList.add("hidden");
+
+  document.getElementById("waiting")
+    .classList.remove("hidden");
+
+  document.getElementById("display-status").textContent =
+    "Esperando el siguiente código QR…";
+}
+
+/* MODO LAPTOP */
+
 if (!isDisplay) {
 
   const urlInput = document.getElementById("url");
   const qrArea = document.getElementById("qr-area");
   const qr = document.getElementById("qr");
   const status = document.getElementById("status");
+  const makeButton = document.getElementById("make");
+  const clearButton = document.getElementById("clear");
 
   let currentUrl = "";
 
-  document.getElementById("make")
-    .addEventListener("click", async () => {
+  makeButton.addEventListener("click", async () => {
 
-      const value = urlInput.value.trim();
+    const value = urlInput.value.trim();
 
-      try {
-        const parsed = new URL(value);
+    try {
+      const parsed = new URL(value);
 
-        if (!["https:", "http:"].includes(parsed.protocol)) {
-          throw new Error();
-        }
-
-      } catch {
-        alert("Pega un enlace válido de Pixieset.");
-        return;
+      if (!["https:", "http:"].includes(parsed.protocol)) {
+        throw new Error();
       }
 
-      status.textContent = "Enviando código al iPad…";
+    } catch {
+      alert("Pega un enlace válido de Pixieset.");
+      return;
+    }
+
+    makeButton.disabled = true;
+    status.textContent = "Enviando código al iPad…";
+
+    try {
 
       const { error } = await db
         .from("qr_display")
@@ -407,7 +445,19 @@ if (!isDisplay) {
 
       status.textContent =
         "¡QR enviado! Ya debe aparecer en el iPad.";
-    });
+
+    } catch (error) {
+
+      status.textContent =
+        "Error de conexión: " + error.message;
+
+    } finally {
+      makeButton.disabled = false;
+    }
+
+  });
+
+  /* SIGUIENTE FOTO: LIMPIEZA LOCAL */
 
   document.getElementById("next")
     .addEventListener("click", () => {
@@ -419,6 +469,53 @@ if (!isDisplay) {
 
       urlInput.focus();
     });
+
+  /* LIMPIAR PANTALLA: LAPTOP + IPAD + SUPABASE */
+
+  clearButton.addEventListener("click", async () => {
+
+    if (!confirm("¿Deseas eliminar el QR de la laptop y del iPad?")) {
+      return;
+    }
+
+    clearButton.disabled = true;
+    status.textContent = "Limpiando pantalla…";
+
+    try {
+
+      const { error } = await db
+        .from("qr_display")
+        .update({
+          qr_url: null,
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", "current");
+
+      if (error) {
+        status.textContent =
+          "No se pudo limpiar: " + error.message;
+        return;
+      }
+
+      urlInput.value = "";
+      qr.innerHTML = "";
+      qrArea.classList.add("hidden");
+      currentUrl = "";
+
+      urlInput.focus();
+
+    } catch (error) {
+
+      status.textContent =
+        "Error al limpiar: " + error.message;
+
+    } finally {
+      clearButton.disabled = false;
+    }
+
+  });
+
+  /* GUARDAR QR */
 
   document.getElementById("save")
     .addEventListener("click", () => {
@@ -434,7 +531,11 @@ if (!isDisplay) {
       a.click();
     });
 
-} else {
+}
+
+/* MODO IPAD */
+
+else {
 
   async function loadCurrentQR() {
 
@@ -454,6 +555,8 @@ if (!isDisplay) {
 
     if (data && data.qr_url) {
       showOnDisplay(data.qr_url);
+    } else {
+      clearDisplay();
     }
   }
 
@@ -469,6 +572,8 @@ if (!isDisplay) {
 
       if (payload.new && payload.new.qr_url) {
         showOnDisplay(payload.new.qr_url);
+      } else {
+        clearDisplay();
       }
 
     })
@@ -481,7 +586,7 @@ if (!isDisplay) {
       }
     });
 
-  // Respaldo por si la conexión en tiempo real se interrumpe.
+  /* RESPALDO DE SINCRONIZACIÓN CADA 5 SEGUNDOS */
 
   setInterval(loadCurrentQR, 5000);
 }
