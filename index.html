@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="Generador sencillo de códigos QR para entregar fotografías.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>Photo QR</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101010;--panel:#1b1b1b;--muted:#a6a6a6;--line:#333;--white:#f5f5f5}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--white);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    main{width:min(100% - 28px,520px);margin:0 auto;padding:28px 0 36px}
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+    h1{font-size:22px;font-weight:650;letter-spacing:.2px;margin:0}
+    .tag{font-size:12px;color:var(--muted)}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px}
+    label{display:block;font-size:14px;color:#ddd;margin-bottom:9px}
+    textarea{width:100%;min-height:96px;resize:vertical;border:1px solid #454545;border-radius:12px;background:#111;color:white;padding:13px;font:14px/1.45 inherit;outline:none}
+    textarea:focus{border-color:#aaa}
+    button{border:0;border-radius:12px;padding:14px 16px;font:600 15px system-ui;cursor:pointer}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    .primary{width:100%;background:#f2f2f2;color:#111;margin-top:12px}
+    .secondary{background:#2b2b2b;color:#fff;border:1px solid #444}
+    .row{display:flex;gap:10px;margin-top:10px}
+    .row button{flex:1}
+    #result{display:none;margin-top:18px;text-align:center}
+    #qr-wrap{background:#fff;border-radius:16px;padding:14px;display:inline-flex;align-items:center;justify-content:center;min-width:250px;min-height:250px}
+    #qr{width:250px;height:250px}
+    #status{min-height:22px;margin:12px 0 0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+    .hint{color:var(--muted);font-size:13px;line-height:1.5;margin:16px 2px 0}
+    .install{display:none;background:transparent;color:#fff;border:1px solid #555;padding:9px 12px;font-size:13px}
+    footer{color:#777;font-size:12px;text-align:center;margin-top:24px}
+    @media(max-width:380px){#qr-wrap{min-width:220px;min-height:220px}#qr{width:220px;height:220px}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>Photo QR</h1><div class="tag">Entrega individual de fotografías</div></div>
+    <button id="install" class="install">Instalar</button>
+  </header>
+
+  <section class="panel">
+    <label for="url">Pega aquí el enlace individual de Pixieset</label>
+    <textarea id="url" placeholder="https://..."></textarea>
+    <button id="make" class="primary">Generar código QR</button>
+
+    <div id="result">
+      <div id="qr-wrap"><div id="qr"></div></div>
+      <p id="status">Escanea el código con otro teléfono para comprobarlo.</p>
+      <div class="row">
+        <button id="save" class="secondary">Guardar QR</button>
+        <button id="next" class="secondary">Siguiente foto</button>
+      </div>
+    </div>
+    <p class="hint">Cada vez que entregues una foto, pega su enlace, genera el QR y muéstralo al cliente. No guardamos una lista de enlaces ni subimos tus fotos desde esta página.</p>
+  </section>
+  <footer>Uso local en tu dispositivo · Diseño minimalista</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const urlInput = document.getElementById('url');
+const makeBtn = document.getElementById('make');
+const result = document.getElementById('result');
+const qrBox = document.getElementById('qr');
+const statusText = document.getElementById('status');
+let currentUrl = '';
+let deferredPrompt = null;
+
+function makeQR(){
+  const value = urlInput.value.trim();
+  if(!value){ statusText.textContent = 'Pega primero el enlace de la fotografía.'; result.style.display='block'; qrBox.innerHTML=''; return; }
+  try {
+    const parsed = new URL(value);
+    if(parsed.protocol !== 'https:' && parsed.protocol !== 'http:') throw new Error();
+  } catch(e) {
+    result.style.display='block'; qrBox.innerHTML='';
+    statusText.textContent = 'El enlace no parece válido. Copia la dirección completa de Pixieset.';
+    return;
+  }
+  if(typeof QRCode === 'undefined'){
+    result.style.display='block'; statusText.textContent='No se pudo cargar el generador QR. Revisa tu conexión a internet y vuelve a intentarlo.'; return;
+  }
+  currentUrl = value;
+  qrBox.innerHTML = '';
+  new QRCode(qrBox, {text:value,width:250,height:250,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+  result.style.display='block';
+  statusText.textContent='QR listo. Prueba el enlace con otro teléfono antes de entregarlo.';
+}
+makeBtn.addEventListener('click', makeQR);
+document.getElementById('next').addEventListener('click',()=>{
+  urlInput.value=''; qrBox.innerHTML=''; result.style.display='none'; currentUrl=''; urlInput.focus();
+});
+document.getElementById('save').addEventListener('click',()=>{
+  const canvas=qrBox.querySelector('canvas');
+  const img=qrBox.querySelector('img');
+  let data='';
+  if(canvas) data=canvas.toDataURL('image/png');
+  else if(img && img.src) data=img.src;
+  if(!data){statusText.textContent='Genera primero un QR.';return;}
+  const a=document.createElement('a'); a.href=data; a.download='foto-qr.png'; a.click();
+});
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); deferredPrompt=e; document.getElementById('install').style.display='block';
+});
+document.getElementById('install').addEventListener('click',async()=>{
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null;
+  document.getElementById('install').style.display='none';
+});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script>
+</body>
+</html>
