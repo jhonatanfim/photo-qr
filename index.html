@@ -5,12 +5,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080808">
-<title>Photo QR</title>
+<title>FI Fotografia | Photo QR</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -143,7 +141,7 @@ body.display-mode main {
   width: 100%;
   min-height: 100vh;
   margin: 0;
-  padding: 35px 20px;
+  padding: 30px 20px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -160,32 +158,52 @@ body.display-mode #display-view {
   align-items: center;
   justify-content: center;
   width: 100%;
-  max-width: 650px;
-  min-height: 80vh;
+  max-width: 720px;
+  min-height: 90vh;
   text-align: center;
-  background: transparent;
-  border: 0;
-  padding: 15px;
+  background: #101010;
+  border: 1px solid #292929;
+  border-radius: 22px;
+  padding: 35px 20px;
+  position: relative;
 }
 
-#display-view h2 {
-  font-size: clamp(28px, 5vw, 42px);
-  font-weight: 600;
-  letter-spacing: -1px;
-  margin: 0 0 12px;
+.brand {
+  font-size: clamp(25px, 5vw, 36px);
+  font-weight: 700;
+  letter-spacing: 5px;
+  margin: 0;
   color: #fff;
 }
 
-#display-view .display-subtitle {
-  color: #aaa;
-  font-size: clamp(15px, 2.5vw, 19px);
-  margin: 0 0 30px;
+.brand-subtitle {
+  color: #999;
+  font-size: 12px;
+  letter-spacing: 4px;
+  margin: 9px 0 35px;
+}
+
+#display-view h2 {
+  font-size: clamp(20px, 4vw, 27px);
+  font-weight: 400;
+  margin: 0 0 12px;
+  color: #ddd;
+}
+
+#client-name {
+  font-size: clamp(25px, 5vw, 38px);
+  font-weight: 600;
+  letter-spacing: .5px;
+  margin: 0 0 25px;
+  color: #fff;
+  overflow-wrap: anywhere;
+  max-width: 100%;
 }
 
 #display-qr-wrap {
   background: #fff;
-  padding: 18px;
-  border-radius: 18px;
+  padding: 16px;
+  border-radius: 15px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -195,12 +213,12 @@ body.display-mode #display-view {
 #display-qr canvas,
 #display-qr img {
   display: block;
-  width: min(68vw, 380px) !important;
-  height: min(68vw, 380px) !important;
+  width: min(65vw, 360px) !important;
+  height: min(65vw, 360px) !important;
 }
 
 #waiting {
-  padding: 50px 10px;
+  padding: 45px 10px;
   color: #aaa;
   font-size: 17px;
 }
@@ -209,37 +227,45 @@ body.display-mode #display-view {
   color: #ddd;
   font-size: clamp(16px, 2.5vw, 20px);
   line-height: 1.6;
-  margin: 28px 0 8px;
+  margin: 25px 0 5px;
 }
 
 #display-view .small-note {
   color: #777;
-  font-size: 13px;
-  margin-top: 5px;
+  font-size: 12px;
+  margin-top: 8px;
 }
 
-@media (max-height: 600px) {
+#display-status {
+  margin-top: 20px;
+}
+
+@media (max-height: 700px) {
   body.display-mode main {
-    padding: 12px;
+    padding: 10px;
   }
 
   body.display-mode #display-view {
     min-height: 100vh;
+    padding: 15px;
   }
 
-  #display-view h2 {
+  .brand {
     font-size: 25px;
-    margin-bottom: 5px;
   }
 
-  #display-view .display-subtitle {
+  .brand-subtitle {
+    margin-bottom: 15px;
+  }
+
+  #client-name {
     margin-bottom: 12px;
   }
 
   #display-qr canvas,
   #display-qr img {
-    width: min(48vh, 300px) !important;
-    height: min(48vh, 300px) !important;
+    width: min(48vh, 290px) !important;
+    height: min(48vh, 290px) !important;
   }
 
   #display-view .instructions {
@@ -253,69 +279,70 @@ body.display-mode #display-view {
 
 <main>
 
-  <header class="main-header">
-    <h1>Photo QR</h1>
-    <div class="sub">Entrega individual de fotografías</div>
-  </header>
+<header class="main-header">
+  <h1>Photo QR</h1>
+  <div class="sub">Entrega individual de fotografías</div>
+</header>
 
-  <section id="editor-view" class="panel">
+<section id="editor-view" class="panel">
 
-    <label for="url">Enlace individual de Pixieset</label>
+  <label for="url">Enlace individual de fotografía</label>
 
-    <textarea id="url"
-      placeholder="Pega aquí el enlace de la fotografía"></textarea>
+  <textarea id="url"
+    placeholder="Pega aquí el enlace de la fotografía"></textarea>
 
-    <button id="make" class="primary">
-      Generar y enviar QR al iPad
-    </button>
+  <button id="make" class="primary">
+    Generar y enviar QR al iPad
+  </button>
 
-    <div id="qr-area" class="hidden">
+  <div id="qr-area" class="hidden">
 
-      <div id="qr-wrap">
-        <div id="qr"></div>
-      </div>
-
-      <p id="status">QR generado</p>
-
-      <div class="actions">
-        <button id="save" class="secondary">Guardar QR</button>
-        <button id="next" class="secondary">Siguiente foto</button>
-        <button id="clear" class="clear-button">Limpiar pantalla</button>
-      </div>
-
-    </div>
-  </section>
-
-  <section id="display-view" class="panel">
-
-    <h2>Tu fotografía está lista</h2>
-
-    <p class="display-subtitle">
-      Escanea el código QR para recibirla
-    </p>
-
-    <div id="display-qr-wrap" class="hidden">
-      <div id="display-qr"></div>
+    <div id="qr-wrap">
+      <div id="qr"></div>
     </div>
 
-    <div id="waiting">
-      Esperando el siguiente código QR…
+    <p id="status">QR generado</p>
+
+    <div class="actions">
+      <button id="save" class="secondary">Guardar QR</button>
+      <button id="next" class="secondary">Siguiente foto</button>
+      <button id="clear" class="clear-button">Limpiar pantalla</button>
     </div>
 
-    <p class="instructions">
-      Abre la cámara de tu celular<br>
-      y apunta hacia el código.
-    </p>
+  </div>
+</section>
 
-    <p class="small-note">
-      Podrás ver y descargar tu fotografía.
-    </p>
+<section id="display-view" class="panel">
 
-    <p id="display-status" class="small-note">
-      Esperando conexión…
-    </p>
+  <p class="brand">FI FOTOGRAFIA</p>
 
-  </section>
+  <p class="brand-subtitle">CAPTURANDO MOMENTOS</p>
+
+  <h2 id="display-heading">Tu fotografía está lista</h2>
+
+  <p id="client-name"></p>
+
+  <div id="display-qr-wrap" class="hidden">
+    <div id="display-qr"></div>
+  </div>
+
+  <div id="waiting">
+    Esperando el siguiente código QR…
+  </div>
+
+  <p class="instructions">
+    Escanea para ver y descargar tu fotografía.
+  </p>
+
+  <p class="small-note">
+    Abre la cámara de tu celular y apunta hacia el código.
+  </p>
+
+  <p id="display-status" class="small-note">
+    Esperando conexión…
+  </p>
+
+</section>
 
 </main>
 
@@ -356,12 +383,26 @@ function drawQR(target, value, size = 280) {
   });
 }
 
-/* MOSTRAR QR EN EL IPAD */
+/* MOSTRAR QR Y NOMBRE EN EL IPAD */
 
-async function showOnDisplay(url) {
+async function showOnDisplay(url, clientName = "") {
+
   const qr = document.getElementById("display-qr");
 
   drawQR(qr, url, 380);
+
+  const nameElement = document.getElementById("client-name");
+  const heading = document.getElementById("display-heading");
+
+  if (clientName && clientName.trim()) {
+    nameElement.textContent = clientName.trim();
+    nameElement.classList.remove("hidden");
+    heading.textContent = "Una fotografía especial para";
+  } else {
+    nameElement.textContent = "";
+    nameElement.classList.add("hidden");
+    heading.textContent = "Tu fotografía está lista";
+  }
 
   document.getElementById("display-qr-wrap")
     .classList.remove("hidden");
@@ -384,6 +425,12 @@ function clearDisplay() {
 
   document.getElementById("waiting")
     .classList.remove("hidden");
+
+  document.getElementById("client-name").textContent = "";
+  document.getElementById("client-name").classList.remove("hidden");
+
+  document.getElementById("display-heading").textContent =
+    "Tu fotografía está lista";
 
   document.getElementById("display-status").textContent =
     "Esperando el siguiente código QR…";
@@ -414,7 +461,7 @@ if (!isDisplay) {
       }
 
     } catch {
-      alert("Pega un enlace válido de Pixieset.");
+      alert("Pega un enlace válido.");
       return;
     }
 
@@ -428,6 +475,7 @@ if (!isDisplay) {
         .upsert({
           id: "current",
           qr_url: value,
+          client_name: null,
           updated_at: new Date().toISOString()
         }, { onConflict: "id" });
 
@@ -487,6 +535,7 @@ if (!isDisplay) {
         .from("qr_display")
         .update({
           qr_url: null,
+          client_name: null,
           updated_at: new Date().toISOString()
         })
         .eq("id", "current");
@@ -541,7 +590,7 @@ else {
 
     const { data, error } = await db
       .from("qr_display")
-      .select("qr_url")
+      .select("qr_url,client_name")
       .eq("id", "current")
       .maybeSingle();
 
@@ -554,7 +603,7 @@ else {
     }
 
     if (data && data.qr_url) {
-      showOnDisplay(data.qr_url);
+      showOnDisplay(data.qr_url, data.client_name);
     } else {
       clearDisplay();
     }
@@ -571,7 +620,10 @@ else {
     }, payload => {
 
       if (payload.new && payload.new.qr_url) {
-        showOnDisplay(payload.new.qr_url);
+        showOnDisplay(
+          payload.new.qr_url,
+          payload.new.client_name
+        );
       } else {
         clearDisplay();
       }
@@ -582,7 +634,8 @@ else {
       if (status === "SUBSCRIBED") {
 
         document.getElementById("display-status").textContent =
-          "Conectado. Esperando códigos de la laptop.";
+          "Conectado. Esperando códigos.";
+
       }
     });
 
